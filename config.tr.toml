@@ -1,0 +1,287 @@
+[app]
+# Video kaynağı: "pexels" veya "pixabay"
+video_source = "pexels"
+
+# Yapılandırma panelinin gizlenip gizlenmeyeceği
+hide_config = false
+
+# Azure TTS V1 (edge_tts) tekil akış isteği zaman aşımı süresi (saniye).
+# Ağ sorunları, sunucu sınırlandırmaları veya ses ile metin dilinin uyuşmaması durumlarında edge_tts takılı kalabilir.
+# WebUI görevlerinin geri bildirim vermeden kalmasını önlemek için varsayılan değer 30 saniyedir; yavaş ağlarda artırılabilir.
+# Zaman aşımını devre dışı bırakmak için 0 olarak ayarlayın.
+edge_tts_timeout = 30
+
+# Dış API'ler ve materyal indirmeleri için TLS sertifikalarının doğrulanıp doğrulanmayacağı.
+# Pexels/Pixabay API anahtarlarının ve indirilen materyallerin ortadaki adam saldırısıyla değiştirilmesini önlemek için varsayılan olarak açık olmalıdır.
+# Sadece şirket içi proxy veya kendinden imzalı sertifika ortamlarında gerektiğinde geçici olarak false yapılmalıdır.
+tls_verify = true
+
+# Pexels API Anahtarı
+# API anahtarı almak için https://www.pexels.com/api/ adresine kaydolun.
+# Hız sınırlarına takılmamak için birden fazla anahtar kullanabilirsiniz.
+# Örneğin: pexels_api_keys = ["123adsf4567adf89","abd1321cd13efgfdfhi"]
+# Her bir anahtarı düz ASCII çift tırnak (") ile çevreleyin.
+pexels_api_keys = ["moZ3iM7MNvdrNijLB3c9m8KCGtyMawqLR5zD1M1gY3NaMD61RBeQQ1Ai"]
+
+# Pixabay API Anahtarı
+# API anahtarı almak için https://pixabay.com/api/docs/ adresine kaydolun.
+# Hız sınırlarına takılmamak için birden fazla anahtar kullanabilirsiniz.
+# Örneğin: pixabay_api_keys = ["123adsf4567adf89","abd1321cd13efgfdfhi"]
+# Her bir anahtarı düz ASCII çift tırnak (") ile çevreleyin.
+pixabay_api_keys = ["56495086-66c8593c7baaecf4c8046b582"]
+
+# Coverr API Anahtarı
+# API anahtarı almak için https://coverr.co/developers?ctx=header_navigation adresine kaydolun.
+# Ücretsiz plan saatte 50 istek ile sınırlıdır (deneme için yeterlidir). Pro/Ultimate planları saatte 2000 isteğe kadar izin verir.
+# Coverr ücretsiz HD/4K stok videolar sağlar (çoğunlukla 16:9 yatay). 9:16 dikey videolar üretiyorsanız birincil olarak Pexels/Pixabay tercih edebilirsiniz.
+coverr_api_keys = []
+
+# TwelveLabs API Anahtarı (Opsiyonel) — https://twelvelabs.io
+# TwelveLabs video anlama ve çok modlu gömmeler (multimodal embeddings) entegrasyonu.
+# İki özelliği etkinleştirir:
+#   * Marengo: Arama terimlerini video konunuzla olan ilgisine göre yeniden sıralayarak en uygun materyallerin önce indirilmesini sağlar.
+#   * Pegasus: Bir videoyu bağlantısından analiz edebilir ve açıklayabilir.
+# MoneyPrinterTurbo davranışını değiştirmemek için boş bırakın. Etkinleştirmek için `uv sync --extra twelvelabs` ile opsiyonel bağımlılıkları yükleyin.
+twelvelabs_api_keys = []
+
+# Materyal indirilmeden önce arama terimlerini Marengo ilgi düzeyine göre yeniden sıralama ayarı.
+# Yukarıdaki TwelveLabs API anahtarını gerektirir. "Materyalleri senaryo sırasına göre eşleştir" modunda yoksayılır.
+twelvelabs_rerank_terms = false
+
+# Opsiyonel model geçersiz kılmaları (varsayılanlar gösterilmiştir).
+# twelvelabs_marengo_model = "marengo3.0"
+# twelvelabs_pegasus_model = "pegasus1.5"
+
+# Desteklenen LLM sağlayıcıları:
+#   openai, aihubmix, aimlapi, moonshot, azure, qwen, deepseek, gemini, ollama, g4f, oneapi, cloudflare, minimax, evolink, volcengine, mimo, ernie, modelscope, litellm
+llm_provider = "openai"
+
+########## Pollinations AI Ayarları
+# Daha fazla bilgi için https://pollinations.ai/ adresini ziyaret edin.
+# API anahtarı opsiyoneldir.
+pollinations_api_key = ""
+# Pollinations API için temel URL. Varsayılan uç nokta için boş bırakın (https://text.pollinations.ai/openai).
+pollinations_base_url = ""
+# Metin oluşturma için varsayılan model.
+pollinations_model_name = "openai-fast"
+
+########## Ollama Ayarları
+# Kendi proxy'nizi kullanmak istemediğiniz sürece ayarlamanıza gerek yoktur.
+ollama_base_url = ""
+# Mevcut modellerinizi incelemek için: https://ollama.com/library
+ollama_model_name = ""
+
+########## OpenAI API Anahtarı
+# API anahtarınızı https://platform.openai.com/api-keys adresinden alabilirsiniz.
+# Ayrıca OpenAI uyumlu diğer sağlayıcıların anahtarlarını da girebilirsiniz.
+openai_api_key = ""
+# Kendi proxy'nizi veya alternatif API taban adresinizi girmek için:
+openai_base_url = ""
+# Varsayılan model adı:
+openai_model_name = "gpt-4o-mini"
+
+########## AIHubMix API Ayarları
+# Tek bir anahtarla birden fazla modele erişmenizi sağlar. Kayıt için: https://aihubmix.com/?aff=CEve
+aihubmix_api_key = ""
+aihubmix_base_url = "https://aihubmix.com/v1"
+aihubmix_model_name = "gpt-5.4-mini"
+
+########## AIML API Ayarları
+# Kayıt ve anahtar oluşturma: https://aimlapi.com/app/keys
+aimlapi_api_key = ""
+aimlapi_base_url = "https://api.aimlapi.com/v1"
+aimlapi_model_name = "openai/gpt-4o-mini"
+
+########## Moonshot API Ayarları
+# API anahtarı edinmek için: https://platform.moonshot.cn/console/api-keys
+moonshot_api_key = ""
+moonshot_base_url = "https://api.moonshot.cn/v1"
+moonshot_model_name = "moonshot-v1-8k"
+
+########## OneAPI API Ayarları
+# Detaylar için: https://github.com/songquanpeng/one-api
+oneapi_api_key = ""
+oneapi_base_url = ""
+oneapi_model_name = ""
+
+########## G4F (gpt4free)
+# g4f tersine mühendislik yapılmış üçüncü taraf uç noktalara dayanır ve üretim için önerilmez.
+# Kullanmak isterseniz bağımlılıkları `uv sync --extra g4f` ile yükleyin.
+enable_g4f = false
+g4f_model_name = "gpt-3.5-turbo"
+
+########## Azure API Ayarları
+# Detaylar: https://learn.microsoft.com/zh-cn/azure/ai-services/openai/
+azure_api_key = ""
+azure_base_url = ""
+azure_model_name = "gpt-35-turbo"
+azure_api_version = "2024-02-15-preview"
+
+########## Gemini API Ayarları
+gemini_api_key = ""
+gemini_model_name = "gemini-2.5-flash"
+
+########## Grok API Ayarları
+grok_api_key = ""
+grok_model_name = "grok-4.3"
+grok_base_url = "https://api.x.ai/v1"
+
+########## Groq API Ayarları
+# API anahtarı: https://console.groq.com/keys
+groq_api_key = ""
+groq_model_name = "llama-3.3-70b-versatile"
+groq_base_url = "https://api.groq.com/openai/v1"
+
+########## Qwen API Ayarları
+# API anahtarı: https://dashscope.console.aliyun.com/apiKey
+qwen_api_key = ""
+qwen_model_name = "qwen-max"
+
+########## MiniMax API Ayarları
+# API anahtarı: https://platform.minimax.io veya https://platform.minimaxi.com
+minimax_api_key = ""
+minimax_base_url = "https://api.minimax.io/v1"
+minimax_model_name = "MiniMax-M3"
+
+########## EvoLink API Ayarları
+# API anahtarı: https://evolink.ai/dashboard/keys
+evolink_api_key = ""
+evolink_base_url = "https://direct.evolink.ai/v1"
+evolink_model_name = "gpt-5.5"
+
+########## VolcEngine Ark API Ayarları
+volcengine_api_key = ""
+volcengine_base_url = "https://ark.cn-beijing.volces.com/api/v3"
+volcengine_model_name = "doubao-seed-2-1-turbo-260628"
+
+########## Xiaomi MiMo API Ayarları
+mimo_api_key = ""
+mimo_base_url = "https://api.xiaomimimo.com/v1"
+mimo_model_name = "mimo-v2.5-pro"
+mimo_tts_model_name = "mimo-v2.5-tts"
+mimo_tts_style_prompt = "请用自然、清晰、适合短视频旁白的语气朗读。"
+
+########## DeepSeek API Ayarları
+# API anahtarı: https://platform.deepseek.com/api_keys
+deepseek_api_key = ""
+deepseek_base_url = "https://api.deepseek.com"
+deepseek_model_name = "deepseek-chat"
+
+########## ModelScope API Ayarları
+modelscope_api_key = ""
+modelscope_base_url = "https://api-inference.modelscope.cn/v1/"
+modelscope_model_name = "Qwen/Qwen3-32B"
+
+########## LiteLLM (Yapay Zeka Geçidi — 100+ sağlayıcı)
+# Detaylar için: https://docs.litellm.ai/docs/providers
+litellm_model_name = "openai/gpt-4o-mini"
+
+# Altyazı Sağlayıcı: "edge" veya "whisper"
+# Boş bırakılırsa altyazı oluşturulmaz
+subtitle_provider = "edge"
+
+#
+# ImageMagick
+#
+# Yüklendikten sonra Windows hariç tüm sistemlerde otomatik olarak algılanır!
+# Windows için örnek yol: "C:\\Program Files (x86)\\ImageMagick-7.1.1-Q16-HDRI\\magick.exe"
+# İndirme bağlantısı: https://imagemagick.org/archive/binaries/ImageMagick-7.1.1-29-Q16-x64-static.exe
+# imagemagick_path = "C:\\Program Files (x86)\\ImageMagick-7.1.1-Q16\\magick.exe"
+
+#
+# FFMPEG
+#
+# FFMpeg normalde otomatik olarak indirilir ve algılanır.
+# Ancak otomatik indirmede sorun çıkarsa "RuntimeError: No ffmpeg exe could be found" hatası alabilirsiniz.
+# Bu durumda manuel indirip yolu buradan belirtebilirsiniz. İndirme: https://www.gyan.dev/ffmpeg/builds/
+# ffmpeg_path = "C:\\Users\\harry\\Downloads\\ffmpeg.exe"
+
+# Video kodlayıcı. Varsayılan "libx264" en kararlısıdır; hızlandırma için donanım kodlayıcıları denenebilir.
+# Desteklenmiyorsa otomatik olarak libx264'e geri dönülür.
+# Seçenekler: "libx264", "h264_nvenc", "h264_amf", "h264_qsv", "h264_mf", "h264_videotoolbox"
+# video_codec = "libx264"
+
+# Video başarıyla oluşturulduktan sonra indirme uç noktası adresi.
+# Boş bırakılırsa mevcut sunucu adresi ve portu kullanılır.
+endpoint = ""
+
+# Video materyali depolama konumu.
+# material_directory = ""                    # Varsayılan klasör olan projedeki ./storage/cache_videos klasörüne indirilir.
+# material_directory = "/user/harry/videos"  # Belirtilen özel bir klasöre indirilir.
+# material_directory = "task"                # Mevcut görevin klasörüne indirilir (indirilen materyaller ortak kullanılmaz).
+material_directory = ""
+
+# Görev durumu yönetimi için Redis kullanımı.
+enable_redis = false
+redis_host = "localhost"
+redis_port = 6379
+redis_db = 0
+redis_password = ""
+
+# Metinden video oluşturmadaki maksimum eşzamanlı görev sayısı
+max_concurrent_tasks = 5
+
+# Görev kuyruğu doluyken bekletilecek maksimum görev sayısı (aşılırsa 429 hatası döndürülür)
+max_queued_tasks = 100
+
+
+[whisper]
+# Yalnızca subtitle_provider = "whisper" olduğunda etkindir.
+# GPU ve FP16 ile çalıştırmak için: device="cuda", compute_type="float16"
+# CPU ile çalıştırmak için: device="cpu", compute_type="int8"
+model_size = "large-v3"
+device = "CPU"
+compute_type = "int8"
+
+
+[proxy]
+# Pexels API'sine erişmek için proxy kullanımı.
+# Format: "http://<kullanıcı_adı>:<şifre>@<proxy_adresi>:<port>"
+# http = "http://10.10.1.10:3128"
+# https = "http://10.10.1.10:1080"
+
+
+[azure]
+# Azure Konuşma (Speech) API Anahtarı ve Bölgesi (Paid Azure TTS için gerekli)
+speech_key = ""
+speech_region = ""
+
+
+[siliconflow]
+# SiliconFlow API Anahtarı
+api_key = ""
+
+
+[elevenlabs]
+# ElevenLabs API Anahtarı
+api_key = ""
+# Model kimliği: eleven_multilingual_v2 | eleven_flash_v2_5 | eleven_v3
+model_id = "eleven_multilingual_v2"
+
+
+[ui]
+# Arayüz ayarları
+# Günlük (log) kayıtlarının arayüzde gizlenip gizlenmeyeceği
+hide_log = false
+# Varsayılan dil (Türkçe için "tr")
+language = "tr"
+
+
+########## Upload-Post (TikTok/Instagram/YouTube Shorts Otomatik Paylaşım)
+# Oluşturulan videoların otomatik paylaşılması için api anahtarı. Kayıt: https://upload-post.com
+upload_post_enabled = false
+upload_post_api_key = ""
+upload_post_username = ""
+# Paylaşılacak platformlar ("tiktok", "instagram", "youtube")
+upload_post_platforms = ["tiktok", "instagram"]
+upload_post_auto_upload = false
+# YouTube Shorts gizlilik durumu ("public", "unlisted", "private")
+upload_post_youtube_privacy_status = "public"
+
+
+[chatterbox]
+# Yerel veya自kutulu çalışan Chatterbox TTS ayarları.
+base_url = "http://127.0.0.1:4123/v1"
+api_key = ""
+model_id = "chatterbox"
+voices = ["default-Female"]

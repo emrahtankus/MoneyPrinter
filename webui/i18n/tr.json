@@ -162,6 +162,12 @@
     "Coverr API Key deleted successfully": "Coverr API Anahtarı başarıyla silindi",
     "Advanced Video Settings": "Gelişmiş Video Ayarları",
     "Video Encoder": "Video Kodlayıcı",
-    "Video Encoder Help": "Gelişmiş seçenek. libx264 en güvenli varsayılandır. Donanım kodlayıcı seçildiğinde mevcut FFmpeg, GPU veya sürücü bunu kullanamıyorsa uygulama libx264'ye geri döner."
+    "Video Encoder Help": "Gelişmiş seçenek. libx264 en güvenli varsayılandır. Donanım kodlayıcı seçildiğinde mevcut FFmpeg, GPU veya sürücü bunu kullanamıyorsa uygulama libx264'ye geri döner.",
+    "Chatterbox API Key": "Chatterbox API Anahtarı",
+    "Chatterbox Base URL": "Chatterbox Temel URL'si",
+    "Chatterbox Model": "Chatterbox Modeli",
+    "Chatterbox Voices": "Chatterbox Sesleri",
+    "Match Materials to Script Order": "Materyalleri Senaryo Sırasına Göre Eşleştir",
+    "Match Materials to Script Order Help": "Varsayılan olarak devre dışıdır. Genellikle çevrimiçi materyal kaynakları için geçerlidir. Etkinleştirildiğinde, anahtar kelimeler senaryo sırasına göre oluşturulur ve materyaller, seslendirme ile görsel uyumsuzluğu azaltmak için bu sırayla indirilir ve birleştirilir."
   }
 }
