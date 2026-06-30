@@ -287,10 +287,35 @@ def init_log():
         colorize=True,
     )
 
+    # Add file logging for automation logs
+    logs_dir = os.path.join(root_dir, "storage", "logs")
+    os.makedirs(logs_dir, exist_ok=True)
+    logger.add(
+        os.path.join(logs_dir, "app.log"),
+        level=_lvl,
+        format=format_record,
+        rotation="5 MB",
+        retention="3 days",
+        encoding="utf-8",
+        colorize=False
+    )
+
 
 init_log()
 
 locales = utils.load_locales(i18n_dir)
+
+
+@st.cache_resource
+def start_automation_background_thread():
+    from app.services.automation import run_automation_loop
+    import threading
+    t = threading.Thread(target=run_automation_loop, daemon=True)
+    t.start()
+    return t
+
+
+start_automation_background_thread()
 
 
 def tr(key):
@@ -1724,6 +1749,202 @@ with right_panel:
                     config.save_config()
                     st.success(tr("Coverr API Key deleted successfully"))
 
+    with st.expander(tr("Automation & Upload Settings"), expanded=False):
+        st.subheader(tr("Auto Upload & Cross-Posting Settings"))
+        
+        upload_method = st.selectbox(
+            tr("Upload Method"),
+            options=["upload_post", "youtube_api"],
+            format_func=lambda x: tr("Upload-Post (Multi-Platform)") if x == "upload_post" else tr("Direct YouTube API"),
+            index=["upload_post", "youtube_api"].index(config.app.get("upload_method", "upload_post")),
+            key="ui_upload_method"
+        )
+        config.app["upload_method"] = upload_method
+
+        if upload_method == "upload_post":
+            up_enabled = st.checkbox(
+                tr("Enable Auto Upload"),
+                value=bool(config.app.get("upload_post_enabled", False)),
+                help=tr("Enable Auto Upload Help"),
+                key="ui_upload_post_enabled"
+            )
+            config.app["upload_post_enabled"] = up_enabled
+            config.app["upload_post_auto_upload"] = up_enabled
+
+            up_api_key = st.text_input(
+                tr("Upload-Post API Key"),
+                value=config.app.get("upload_post_api_key", ""),
+                type="password",
+                help=tr("Upload-Post API Key Help"),
+                key="ui_upload_post_api_key"
+            )
+            config.app["upload_post_api_key"] = up_api_key
+
+            up_username = st.text_input(
+                tr("Upload-Post Username"),
+                value=config.app.get("upload_post_username", ""),
+                help=tr("Upload-Post Username Help"),
+                key="ui_upload_post_username"
+            )
+            config.app["upload_post_username"] = up_username
+
+            up_platforms = st.multiselect(
+                tr("Target Platforms"),
+                options=["youtube", "tiktok", "instagram"],
+                default=config.app.get("upload_post_platforms", ["youtube"]),
+                help=tr("Target Platforms Help"),
+                key="ui_upload_post_platforms"
+            )
+            config.app["upload_post_platforms"] = up_platforms
+
+            up_privacy = st.selectbox(
+                tr("YouTube Shorts Privacy Status"),
+                options=["public", "unlisted", "private"],
+                index=["public", "unlisted", "private"].index(config.app.get("upload_post_youtube_privacy_status", "public")),
+                help=tr("YouTube Shorts Privacy Status Help"),
+                key="ui_upload_post_youtube_privacy_status"
+            )
+            config.app["upload_post_youtube_privacy_status"] = up_privacy
+
+            # Test Connection button
+            if st.button(tr("Test Connection"), key="btn_test_up"):
+                with st.spinner(tr("Testing connection...")):
+                    from app.services.upload_post import upload_post_service
+                    # Sync credentials from UI state
+                    upload_post_service.api_key = up_api_key
+                    upload_post_service.username = up_username
+                    res = upload_post_service.test_connection()
+                    if res.get("success"):
+                        st.success(tr("Connection check succeeded! API Key is valid."))
+                    else:
+                        st.error(f"{tr('Connection check failed')}: {res.get('error')}")
+
+        else: # Direct YouTube API
+            up_enabled = st.checkbox(
+                tr("Enable Auto Upload"),
+                value=bool(config.app.get("upload_post_auto_upload", False)),
+                help=tr("Enable Auto Upload Help"),
+                key="ui_youtube_api_enabled"
+            )
+            config.app["upload_post_auto_upload"] = up_enabled
+            config.app["upload_post_enabled"] = False # disable upload-post
+
+            yt_client_id = st.text_input(
+                tr("YouTube Client ID"),
+                value=config.app.get("youtube_client_id", ""),
+                help=tr("YouTube Client ID Help"),
+                key="ui_youtube_client_id"
+            )
+            config.app["youtube_client_id"] = yt_client_id
+
+            yt_client_secret = st.text_input(
+                tr("YouTube Client Secret"),
+                value=config.app.get("youtube_client_secret", ""),
+                type="password",
+                help=tr("YouTube Client Secret Help"),
+                key="ui_youtube_client_secret"
+            )
+            config.app["youtube_client_secret"] = yt_client_secret
+
+            yt_refresh_token = st.text_input(
+                tr("YouTube Refresh Token"),
+                value=config.app.get("youtube_refresh_token", ""),
+                type="password",
+                help=tr("YouTube Refresh Token Help"),
+                key="ui_youtube_refresh_token"
+            )
+            config.app["youtube_refresh_token"] = yt_refresh_token
+
+            up_privacy = st.selectbox(
+                tr("YouTube Shorts Privacy Status"),
+                options=["public", "unlisted", "private"],
+                index=["public", "unlisted", "private"].index(config.app.get("upload_post_youtube_privacy_status", "public")),
+                help=tr("YouTube Shorts Privacy Status Help"),
+                key="ui_upload_post_youtube_privacy_status"
+            )
+            config.app["upload_post_youtube_privacy_status"] = up_privacy
+
+            # Test YouTube Connection button
+            if st.button(tr("Test Connection"), key="btn_test_yt"):
+                with st.spinner(tr("Testing connection...")):
+                    from app.services.youtube_upload import test_youtube_connection
+                    res = test_youtube_connection(
+                        client_id=yt_client_id,
+                        client_secret=yt_client_secret,
+                        refresh_token=yt_refresh_token
+                    )
+                    if res.get("success"):
+                        st.success(tr("Connection check succeeded! API Key is valid."))
+                    else:
+                        st.error(f"{tr('Connection check failed')}: {res.get('error')}")
+
+        st.markdown("---")
+        st.subheader(tr("Daily Automation Settings"))
+
+        auto_enabled = st.checkbox(
+            tr("Enable Daily Automation"),
+            value=bool(config.app.get("automation_enabled", False)),
+            help=tr("Enable Daily Automation Help"),
+            key="ui_automation_enabled"
+        )
+        config.app["automation_enabled"] = auto_enabled
+
+        auto_time = st.text_input(
+            tr("Daily Upload Time (HH:MM)"),
+            value=config.app.get("automation_time", "18:00"),
+            help=tr("Daily Upload Time Help"),
+            key="ui_automation_time"
+        )
+        config.app["automation_time"] = auto_time
+
+        auto_prompt = st.text_area(
+            tr("AI Topic Generation Prompt"),
+            value=config.app.get("automation_prompt", "Bugün için ilginç ve dikkat çekici kısa bir YouTube Shorts konusu (maksimum 5 kelime) belirle. Sadece konuyu döndür, başka hiçbir şey yazma."),
+            help=tr("AI Topic Generation Prompt Help"),
+            key="ui_automation_prompt"
+        )
+        config.app["automation_prompt"] = auto_prompt
+
+        auto_topics = st.text_area(
+            tr("Manual Topics List (One per line)"),
+            value=config.app.get("automation_topics", ""),
+            help=tr("Manual Topics List Help"),
+            key="ui_automation_topics"
+        )
+        config.app["automation_topics"] = auto_topics
+
+        if st.button(tr("Save Automation & Upload Settings")):
+            config.save_config()
+            st.success(tr("Settings saved successfully!"))
+
+        if st.button(tr("Trigger Automation Run Now")):
+            st.info(tr("Starting automated video generation task in background..."))
+            import threading
+            from app.services import automation
+            threading.Thread(target=automation.trigger_automated_task, args=(config.app,), daemon=True).start()
+            st.toast(tr("Automation started!"))
+
+        # Display logs
+        st.markdown("---")
+        st.subheader(tr("Automation Logs"))
+        
+        log_file_path = os.path.join(root_dir, "storage", "logs", "app.log")
+        if os.path.exists(log_file_path):
+            try:
+                with open(log_file_path, "r", encoding="utf-8") as f:
+                    log_lines = f.readlines()
+                # Display the last 40 lines of log
+                recent_logs = "".join(log_lines[-40:])
+                st.code(recent_logs, language="text")
+            except Exception as e:
+                st.warning(f"Could not read log file: {str(e)}")
+        else:
+            st.info(tr("No logs recorded yet."))
+
+        if st.button(tr("Refresh Logs")):
+            st.rerun()
+
+st.write("") # Add spacing
 start_button = st.button(tr("Generate Video"), use_container_width=True, type="primary")
 if start_button:
     config.save_config()

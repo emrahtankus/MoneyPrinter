@@ -23,6 +23,12 @@ class UploadPostService:
         self.youtube_privacy_status = config.app.get("upload_post_youtube_privacy_status", "public")
 
     def is_configured(self) -> bool:
+        self.api_key = config.app.get("upload_post_api_key", "")
+        self.username = config.app.get("upload_post_username", "")
+        self.enabled = config.app.get("upload_post_enabled", False)
+        self.platforms = config.app.get("upload_post_platforms", ["tiktok", "instagram"])
+        self.auto_upload = config.app.get("upload_post_auto_upload", False)
+        self.youtube_privacy_status = config.app.get("upload_post_youtube_privacy_status", "public")
         return bool(self.api_key and self.username and self.enabled)
 
     def upload_video(
@@ -121,6 +127,27 @@ class UploadPostService:
         except requests.exceptions.RequestException as e:
             logger.error(f"Failed to check status: {str(e)}")
             return {"success": False, "error": str(e)}
+
+    def test_connection(self) -> dict:
+        self.is_configured() # Sync settings from config.app
+        if not self.api_key or not self.username:
+            return {"success": False, "error": "API Key and Username are required."}
+        try:
+            headers = {
+                'Authorization': f'Apikey {self.api_key}'
+            }
+            # Make request to status endpoint to verify API key validity
+            response = requests.get(
+                f"{self.API_BASE}/api/uploadposts/status",
+                params={'request_id': 'test-connection-id'},
+                headers=headers,
+                timeout=15
+            )
+            if response.status_code == 401:
+                return {"success": False, "error": "Invalid API Key (401 Unauthorized)"}
+            return {"success": True, "message": "Connection check succeeded! API Key is valid."}
+        except Exception as e:
+            return {"success": False, "error": f"Connection check failed: {str(e)}"}
 
 
 # Singleton instance

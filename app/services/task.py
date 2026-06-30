@@ -440,37 +440,71 @@ def start(task_id, params: VideoParams, stop_at: str = "video"):
 
     # 7. Cross-post to social platforms (if enabled)
     cross_post_results = []
-    if upload_post.upload_post_service.is_configured() and upload_post.upload_post_service.auto_upload:
-        platforms = upload_post.upload_post_service.platforms
-        logger.info(f"\n\n## cross-posting videos to {', '.join(platforms)}")
+    upload_method = config.app.get("upload_method", "upload_post")
 
-        youtube_extra = None
-        if any(p.startswith("youtube") for p in platforms):
+    if upload_method == "youtube_api":
+        auto_upload_enabled = config.app.get("upload_post_auto_upload", False)
+        youtube_client_id = config.app.get("youtube_client_id", "")
+        if auto_upload_enabled and youtube_client_id:
+            logger.info("\n\n## uploading videos directly to YouTube Shorts")
+            from app.services import youtube_upload
+            
             metadata = llm.generate_social_metadata(
                 video_subject=params.video_subject,
                 video_script=video_script,
                 language=params.video_language or "",
                 platform="youtube_shorts",
             )
-            youtube_extra = {
-                "youtube_title": metadata.get("title", params.video_subject),
-                "youtube_description": metadata.get("caption", ""),
-                "tags": metadata.get("hashtags", []),
-                "privacyStatus": upload_post.upload_post_service.youtube_privacy_status,
-                "containsSyntheticMedia": True,
-            }
+            title = metadata.get("title", params.video_subject)
+            description = metadata.get("caption", "") + "\n\n" + " ".join(metadata.get("hashtags", []))
+            tags = metadata.get("hashtags", [])
+            privacy_status = config.app.get("upload_post_youtube_privacy_status", "public")
+            
+            for video_path in final_video_paths:
+                result = youtube_upload.upload_video_to_youtube(
+                    video_path=video_path,
+                    title=title,
+                    description=description,
+                    tags=tags,
+                    privacy_status=privacy_status
+                )
+                cross_post_results.append(result)
+                if result.get("success"):
+                    logger.info(f"✅ Directly uploaded to YouTube: {video_path}")
+                else:
+                    logger.warning(f"⚠️ Failed to directly upload to YouTube: {video_path} - {result.get('error', 'Unknown error')}")
+    else:
+        if upload_post.upload_post_service.is_configured() and upload_post.upload_post_service.auto_upload:
+            platforms = upload_post.upload_post_service.platforms
+            logger.info(f"\n\n## cross-posting videos to {', '.join(platforms)}")
 
-        for video_path in final_video_paths:
-            result = upload_post.cross_post_video(
-                video_path=video_path,
-                title=params.video_subject or "Check out this video! #shorts #viral",
-                youtube_extra=youtube_extra,
-            )
-            cross_post_results.append(result)
-            if result.get('success'):
-                logger.info(f"✅ Cross-posted: {video_path}")
-            else:
-                logger.warning(f"⚠️ Failed to cross-post: {video_path} - {result.get('error', 'Unknown error')}")
+            youtube_extra = None
+            if any(p.startswith("youtube") for p in platforms):
+                metadata = llm.generate_social_metadata(
+                    video_subject=params.video_subject,
+                    video_script=video_script,
+                    language=params.video_language or "",
+                    platform="youtube_shorts",
+                )
+                youtube_extra = {
+                    "youtube_title": metadata.get("title", params.video_subject),
+                    "youtube_description": metadata.get("caption", ""),
+                    "tags": metadata.get("hashtags", []),
+                    "privacyStatus": upload_post.upload_post_service.youtube_privacy_status,
+                    "containsSyntheticMedia": True,
+                }
+
+            for video_path in final_video_paths:
+                result = upload_post.cross_post_video(
+                    video_path=video_path,
+                    title=params.video_subject or "Check out this video! #shorts #viral",
+                    youtube_extra=youtube_extra,
+                )
+                cross_post_results.append(result)
+                if result.get('success'):
+                    logger.info(f"✅ Cross-posted: {video_path}")
+                else:
+                    logger.warning(f"⚠️ Failed to cross-post: {video_path} - {result.get('error', 'Unknown error')}")
 
     kwargs = {
         "videos": final_video_paths,
