@@ -135,7 +135,7 @@ def load_config():
             shutil.copyfile(example_file, config_file)
             logger.info("copy config.example.toml to config.toml")
 
-    logger.info(f"load config from file: {config_file}")
+    logger.debug(f"load config from file: {config_file}")
 
     try:
         _config_ = toml.load(config_file)
