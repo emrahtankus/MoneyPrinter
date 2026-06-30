@@ -168,6 +168,12 @@
     "Coverr API Key deleted successfully": "Coverr API Key deleted successfully",
     "Advanced Video Settings": "Advanced Video Settings",
     "Video Encoder": "Video Encoder",
-    "Video Encoder Help": "Advanced option. libx264 is the safest default. When a hardware encoder is selected, the app falls back to libx264 if the current FFmpeg, GPU, or driver cannot use it."
+    "Video Encoder Help": "Advanced option. libx264 is the safest default. When a hardware encoder is selected, the app falls back to libx264 if the current FFmpeg, GPU, or driver cannot use it.",
+    "Video Mirroring": "Video Mirroring (Horizontal Flip)",
+    "Video Mirroring Help": "Flips video clips horizontally to bypass automated copyright matching systems.",
+    "Video Speed Randomization": "Video Speed Randomization",
+    "Video Speed Randomization Help": "Slightly randomizes the playback speed of each clip (96% to 104%) to make the file structure unique.",
+    "Video Zoom & Crop": "Zoom & Crop (Remove Black Bars)",
+    "Video Zoom & Crop Help": "Zooms the video by 7% and crops it to full screen, eliminating letterboxing and changing the composition."
   }
 }

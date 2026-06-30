@@ -440,6 +440,40 @@ class TestVideoService(unittest.TestCase):
                 )
                 self.assertEqual(result, combined_video_path)
 
+    def test_combine_videos_with_originality_options(self):
+        """
+        Ensure `combine_videos` accepts `params` and reads video originality options.
+        """
+        from app.models.schema import VideoParams
+        params = VideoParams(
+            video_subject="test",
+            video_mirror=True,
+            video_speed_randomization=True,
+            video_zoom_crop=True
+        )
+
+        class _FakeAudioClip:
+            @property
+            def duration(self):
+                return 10.0
+
+            def close(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            combined_video_path = os.path.join(temp_dir, "combined.mp4")
+            audio_file = os.path.join(temp_dir, "audio.mp3")
+
+            with patch.object(vd, "AudioFileClip", return_value=_FakeAudioClip()):
+                result = vd.combine_videos(
+                    combined_video_path=combined_video_path,
+                    video_paths=[],
+                    audio_file=audio_file,
+                    video_transition_mode=None,
+                    params=params,
+                )
+                self.assertEqual(result, combined_video_path)
+
     def test_combine_videos_keeps_small_duration_safety_margin(self):
         """
         音频和素材累计时长刚好相等时，仍应继续追加一个短片段作为安全余量。

@@ -138,6 +138,18 @@ if "match_materials_to_script" not in st.session_state:
     st.session_state["match_materials_to_script"] = bool(
         config.app.get("match_materials_to_script", False)
     )
+if "video_mirror" not in st.session_state:
+    st.session_state["video_mirror"] = bool(
+        config.app.get("video_mirror", False)
+    )
+if "video_speed_randomization" not in st.session_state:
+    st.session_state["video_speed_randomization"] = bool(
+        config.app.get("video_speed_randomization", False)
+    )
+if "video_zoom_crop" not in st.session_state:
+    st.session_state["video_zoom_crop"] = bool(
+        config.app.get("video_zoom_crop", False)
+    )
 if "ui_language" not in st.session_state:
     st.session_state["ui_language"] = config.ui.get("language", system_locale)
 if "local_video_materials" not in st.session_state:
@@ -783,6 +795,15 @@ params = VideoParams(video_subject="")
 params.match_materials_to_script = bool(
     st.session_state.get("match_materials_to_script", False)
 )
+params.video_mirror = bool(
+    st.session_state.get("video_mirror", False)
+)
+params.video_speed_randomization = bool(
+    st.session_state.get("video_speed_randomization", False)
+)
+params.video_zoom_crop = bool(
+    st.session_state.get("video_zoom_crop", False)
+)
 uploaded_files = []
 uploaded_audio_file = None
 
@@ -1008,6 +1029,27 @@ with middle_panel:
                 key="match_materials_to_script",
             )
             config.app["match_materials_to_script"] = params.match_materials_to_script
+
+            params.video_mirror = st.checkbox(
+                tr("Video Mirroring"),
+                help=tr("Video Mirroring Help"),
+                key="video_mirror",
+            )
+            config.app["video_mirror"] = params.video_mirror
+
+            params.video_speed_randomization = st.checkbox(
+                tr("Video Speed Randomization"),
+                help=tr("Video Speed Randomization Help"),
+                key="video_speed_randomization",
+            )
+            config.app["video_speed_randomization"] = params.video_speed_randomization
+
+            params.video_zoom_crop = st.checkbox(
+                tr("Video Zoom & Crop"),
+                help=tr("Video Zoom & Crop Help"),
+                key="video_zoom_crop",
+            )
+            config.app["video_zoom_crop"] = params.video_zoom_crop
 
             video_codec_options = [
                 ("libx264 (CPU)", "libx264"),
@@ -1438,7 +1480,7 @@ with middle_panel:
         ]
         selected_index = st.selectbox(
             tr("Background Music"),
-            index=1,
+            index=0,
             options=range(
                 len(bgm_options)
             ),  # Use the index as the internal option value

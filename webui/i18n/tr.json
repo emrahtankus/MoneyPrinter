@@ -168,6 +168,12 @@
     "Chatterbox Model": "Chatterbox Modeli",
     "Chatterbox Voices": "Chatterbox Sesleri",
     "Match Materials to Script Order": "Materyalleri Senaryo Sırasına Göre Eşleştir",
-    "Match Materials to Script Order Help": "Varsayılan olarak devre dışıdır. Genellikle çevrimiçi materyal kaynakları için geçerlidir. Etkinleştirildiğinde, anahtar kelimeler senaryo sırasına göre oluşturulur ve materyaller, seslendirme ile görsel uyumsuzluğu azaltmak için bu sırayla indirilir ve birleştirilir."
+    "Match Materials to Script Order Help": "Varsayılan olarak devre dışıdır. Genellikle çevrimiçi materyal kaynakları için geçerlidir. Etkinleştirildiğinde, anahtar kelimeler senaryo sırasına göre oluşturulur ve materyaller, seslendirme ile görsel uyumsuzluğu azaltmak için bu sırayla indirilir ve birleştirilir.",
+    "Video Mirroring": "Videoyu Yatay Yansıt (Aynalama)",
+    "Video Mirroring Help": "Video kliplerini yatay olarak ters çevirerek telif tarayıcılarını atlatır.",
+    "Video Speed Randomization": "Rastgele Video Hızı",
+    "Video Speed Randomization Help": "Her klibin hızını rastgele (%96-%104) değiştirerek dosya yapısını benzersiz kılar.",
+    "Video Zoom & Crop": "Yakınlaştır ve Kırp (Siyah Boşlukları Kaldır)",
+    "Video Zoom & Crop Help": "Videoyu %7 oranında büyüterek tam ekran yapar ve çerçeveyi değiştirir (Siyah kenar boşluklarını siler)."
   }
 }

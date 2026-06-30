@@ -541,6 +541,7 @@ def combine_videos(
     video_transition_mode: VideoTransitionMode = None,
     max_clip_duration: int = 5,
     threads: int = 2,
+    params: VideoParams = None,
 ) -> str:
     audio_clip = AudioFileClip(audio_file)
     try:
@@ -556,6 +557,10 @@ def combine_videos(
         f"required video duration: {required_video_duration:.2f} seconds "
         f"(audio duration + {_VIDEO_DURATION_SAFETY_MARGIN:.2f}s safety margin)"
     )
+
+    video_mirror = getattr(params, "video_mirror", False) if params else False
+    video_speed_randomization = getattr(params, "video_speed_randomization", False) if params else False
+    video_zoom_crop = getattr(params, "video_zoom_crop", False) if params else False
 
     # 兼容 API 直接调用时未传转场模式的情况，避免后续访问 .value 时崩溃。
     transition_value = getattr(video_transition_mode, "value", video_transition_mode)
@@ -620,28 +625,84 @@ def combine_videos(
             clip = _open_video_clip_quietly(subclipped_item.file_path).subclipped(
                 subclipped_item.start_time, subclipped_item.end_time
             )
-            clip_duration = clip.duration
-            # Not all videos are same size, so we need to resize them
-            clip_w, clip_h = clip.size
-            if clip_w != video_width or clip_h != video_height:
-                clip_ratio = clip.w / clip.h
-                video_ratio = video_width / video_height
-                logger.debug(f"resizing clip, source: {clip_w}x{clip_h}, ratio: {clip_ratio:.2f}, target: {video_width}x{video_height}, ratio: {video_ratio:.2f}")
-                
-                if clip_ratio == video_ratio:
-                    clip = clip.resized(new_size=(video_width, video_height))
-                else:
-                    if clip_ratio > video_ratio:
-                        scale_factor = video_width / clip_w
-                    else:
-                        scale_factor = video_height / clip_h
 
+            # 1. Playback Speed Randomization (applied first as it changes duration)
+            if video_speed_randomization:
+                try:
+                    speed_factor = random.uniform(0.96, 1.04)
+                    from moviepy.video.fx import MultiplySpeed
+                    clip = clip.with_effects([MultiplySpeed(speed_factor)])
+                except Exception as ex:
+                    logger.warning(f"failed to apply speed randomization: {str(ex)}")
+
+            clip_duration = clip.duration
+            clip_w, clip_h = clip.size
+
+            # 2. Horizontal Flip (Mirroring)
+            if video_mirror:
+                try:
+                    from moviepy.video.fx import MirrorX
+                    clip = clip.with_effects([MirrorX()])
+                except Exception as ex:
+                    logger.warning(f"failed to mirror clip: {str(ex)}")
+
+            # 3. Resizing and Zoom & Crop
+            resized_ok = False
+            if video_zoom_crop:
+                try:
+                    scale_factor_w = (video_width * 1.07) / clip_w
+                    scale_factor_h = (video_height * 1.07) / clip_h
+                    scale_factor = max(scale_factor_w, scale_factor_h)
+                    
                     new_width = int(clip_w * scale_factor)
                     new_height = int(clip_h * scale_factor)
+                    
+                    # Ensure dimensions are even
+                    if new_width % 2 != 0:
+                        new_width += 1
+                    if new_height % 2 != 0:
+                        new_height += 1
+                        
+                    zoomed_clip = clip.resized(new_size=(new_width, new_height))
+                    cropped_clip = zoomed_clip.cropped(
+                        x_center=int(zoomed_clip.w // 2),
+                        y_center=int(zoomed_clip.h // 2),
+                        width=video_width,
+                        height=video_height
+                    )
+                    
+                    # Ensure final dimensions are even numbers
+                    final_w, final_h = cropped_clip.size
+                    if final_w % 2 != 0 or final_h % 2 != 0:
+                        final_w = (final_w // 2) * 2
+                        final_h = (final_h // 2) * 2
+                        cropped_clip = cropped_clip.resized(new_size=(final_w, final_h))
+                        
+                    clip = cropped_clip
+                    resized_ok = True
+                except Exception as ex:
+                    logger.warning(f"failed to zoom/crop clip: {str(ex)}, falling back to standard resize")
 
-                    background = ColorClip(size=(video_width, video_height), color=(0, 0, 0)).with_duration(clip_duration)
-                    clip_resized = clip.resized(new_size=(new_width, new_height)).with_position("center")
-                    clip = CompositeVideoClip([background, clip_resized])
+            if not resized_ok:
+                if clip_w != video_width or clip_h != video_height:
+                    clip_ratio = clip.w / clip.h
+                    video_ratio = video_width / video_height
+                    logger.debug(f"resizing clip, source: {clip_w}x{clip_h}, ratio: {clip_ratio:.2f}, target: {video_width}x{video_height}, ratio: {video_ratio:.2f}")
+                    
+                    if clip_ratio == video_ratio:
+                        clip = clip.resized(new_size=(video_width, video_height))
+                    else:
+                        if clip_ratio > video_ratio:
+                            scale_factor = video_width / clip_w
+                        else:
+                            scale_factor = video_height / clip_h
+
+                        new_width = int(clip_w * scale_factor)
+                        new_height = int(clip_h * scale_factor)
+
+                        background = ColorClip(size=(video_width, video_height), color=(0, 0, 0)).with_duration(clip_duration)
+                        clip_resized = clip.resized(new_size=(new_width, new_height)).with_position("center")
+                        clip = CompositeVideoClip([background, clip_resized])
                     
             shuffle_side = random.choice(["left", "right", "top", "bottom"])
             if transition_value in (None, VideoTransitionMode.none.value):
